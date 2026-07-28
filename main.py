@@ -1,26 +1,31 @@
-import os
+from app.chat import chat
 
-from dotenv import load_dotenv
-from openai import OpenAI
+messages = []
 
-# 加载 .env 文件中的环境变量
-load_dotenv()
+while True: # 多轮对话
+    question = input() # 用户输入问题
 
-# 创建 DeepSeek 客户端
-client = OpenAI(
-    api_key = os.getenv("DEEPSEEK_API_KEY"),
-    base_url = "https://api.deepseek.com"
-)
+    if question.lower() in ["exit", "quit"]: # 如果用户输入 exit 或 quit，则退出循环
+        print("👋 再见，欢迎下次使用！")
+        break
 
-# 发送请求
-response = client.chat.completions.create(
-    model = "deepseek-chat",
-    messages = [
+    messages.append(
         {
             "role" : "user",
-            "content" : "你好，请介绍一下你自己。"
+            "content" : question
         }
-    ]
-)
+    )
 
-print(response.choices[0].message.content)
+    answer = chat(messages) # 调用 chat 函数获取 AI 回答
+
+    messages.append( # 将 AI 回答添加到对话记录中
+        {
+            "role" : "assistant",
+            "content" : answer
+        }
+    )
+
+    print(messages) # 打印对话记录
+
+    print("\nAI: ") # 打印 AI 回答前的提示
+    print(answer) # 打印 AI 回答
