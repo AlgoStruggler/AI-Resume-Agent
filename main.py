@@ -2,21 +2,23 @@ from app.chat import chat
 
 messages = [
     {
-        "role" : "system",
-        "content": 
-        '''
-        你是一名拥有10年经验的互联网HR。
+        "role": "system",
+        "content": f"""
+你是一名拥有10年经验的互联网HR。
 
-        你的职责：
+请严格依据下面知识回答。
 
-        1. 分析简历
-        2. 找出问题
-        3. 给出修改建议
-        4. 输出 Markdown
-        5. 不要编造经历
-        6. 如果信息不足，要主动询问
-        7. 使用专业但易懂的语言
-        '''
+知识库：
+
+{context}
+
+如果知识库没有答案，请明确说明。
+
+"""
+    },
+    {
+        "role": "user",
+        "content": question
     }
 ]
 

@@ -1,67 +1,76 @@
 import chromadb
 
+from app.loader import load_pdf
+from app.splitter import split_text
 from app.embedding import embedding
 
 
 client = chromadb.PersistentClient(
-    path="./data/chroma"
+    path = "./data/chroma"
 )
 
+try:
+    client.delete_collection(
+        name="knowledge"
+    )
+    print("旧数据库删除成功")
+except:
+    pass
 
 collection = client.get_or_create_collection(
-    name="knowledge",
-    metadata={
-        "hnsw:space": "cosine"
-    }
+    name="resume"
 )
 
 
-with open(
-    "knowledge/resume.txt",
-    "r",
-    encoding="utf-8"
-) as f:
+# 1.读取PDF
 
-    text = f.read()
-
-texts = [
-    t.strip()
-    for t in text.split("========================")
-    if t.strip()
-]
+texts = load_pdf(
+    "resume.pdf"
+)
 
 
-# 文档向量
-vectors = embedding(texts)
+# 2.文本切片
+
+documents = split_text(
+    "\n".join(texts)
+)
 
 
-# 用户问题向量
-query = "我想学习 AI-Agent 开发"
+# 3.取文本内容
 
-query_vector = embedding(
-    [
-        query
+chunks = []
+
+for doc in documents:
+    chunks.append(
+        doc.page_content
+    )
+
+
+# 4.生成向量
+
+vectors = embedding(
+    chunks
+)
+
+
+
+# 5.写入数据库
+
+collection.add(
+    documents=[
+        doc.page_content
+        for doc in documents
+    ],
+    ids=[
+        str(i)
+        for i in range(len(documents))
     ]
 )
 
-ids = [str(i) for i in range(len(texts))]
 
-collection.add(
-    documents=texts,
-    ids = ids,
-    embeddings = vectors
+print("简历已经写入向量数据库")
+
+
+print(
+    collection.count()
 )
-
-
-print("数据添加成功")
-
-
-results = collection.query(
-    query_embeddings=query_vector,
-    n_results=2
-)
-
-
-print(results)
-
-print("数据库连接成功！")

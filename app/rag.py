@@ -5,12 +5,12 @@ from app.chat import chat
 
 
 client = chromadb.PersistentClient(
-    path="./data/chroma"
+    path = "./data/chroma"
 )
 
 
 collection = client.get_collection(
-    name="knowledge"
+    name = "resume"
 )
 
 
@@ -26,9 +26,15 @@ def rag(question):
 
     # 2. 向量搜索
     results = collection.query(
-        query_embeddings=query_vector,
-        n_results=2
+        query_embeddings = query_vector,
+        n_results = 4
     )
+
+    print("======检索结果======")
+
+    for doc in results["documents"][0]:
+        print(doc)
+        print("----------------")
 
 
     # 3. 获取相关文本
@@ -70,17 +76,7 @@ def rag(question):
 
     # 5. 调DeepSeek
 
-    response = chat(messages)
-
-
-    answer = ""
-
-    for chunk in response:
-
-        content = chunk.choices[0].delta.content
-
-        if content:
-            answer += content
+    answer = chat(messages)
 
 
     return answer

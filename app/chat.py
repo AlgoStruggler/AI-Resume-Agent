@@ -6,8 +6,7 @@ def chat(messages):
 
     response = client.chat.completions.create(
         model=MODEL_NAME,
-        messages=messages,
-        stream=True
+        messages=messages
     )
 
-    return response
+    return response.choices[0].message.content
