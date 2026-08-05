@@ -16,10 +16,18 @@ collection = client.get_or_create_collection(
 )
 
 
+with open(
+    "knowledge/resume.txt",
+    "r",
+    encoding="utf-8"
+) as f:
+
+    text = f.read()
+
 texts = [
-    "Python 是一门编程语言。",
-    "LangChain 是一个 LLM 开发框架。",
-    "红烧牛肉面很好吃。"
+    t.strip()
+    for t in text.split("========================")
+    if t.strip()
 ]
 
 
@@ -36,15 +44,12 @@ query_vector = embedding(
     ]
 )
 
+ids = [str(i) for i in range(len(texts))]
 
 collection.add(
     documents=texts,
-    ids=[
-        "1",
-        "2",
-        "3"
-    ],
-    embeddings=vectors
+    ids = ids,
+    embeddings = vectors
 )
 
 

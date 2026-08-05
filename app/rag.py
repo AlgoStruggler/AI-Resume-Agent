@@ -35,8 +35,9 @@ def rag(question):
     documents = results["documents"][0]
 
 
-    context = "\n".join(documents)
-
+    context = "\n".join(
+        results["documents"][0]
+    )
 
     # 4. 构造 Prompt
 
@@ -45,23 +46,23 @@ def rag(question):
             "role":"system",
             "content":
             """
-            你是一名AI助手。
-            请根据参考资料回答问题。
-            如果资料没有答案，请说明不知道。
+                你是一名AI助手。
+                请根据参考资料回答问题。
+                如果资料没有答案，请说明不知道。
             """
         },
         {
             "role":"user",
             "content":
             f"""
-            参考资料：
+                参考资料：
 
-            {context}
+                {context}
 
 
-            用户问题：
+                用户问题：
 
-            {question}
+                {question}
             """
         }
     ]
@@ -69,7 +70,17 @@ def rag(question):
 
     # 5. 调DeepSeek
 
-    answer = chat(messages)
+    response = chat(messages)
+
+
+    answer = ""
+
+    for chunk in response:
+
+        content = chunk.choices[0].delta.content
+
+        if content:
+            answer += content
 
 
     return answer
