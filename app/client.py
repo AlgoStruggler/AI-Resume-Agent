@@ -1,8 +1,11 @@
+import os
+
+from dotenv import load_dotenv
 from openai import OpenAI
 
-from app.config import DEEPSEEK_API_KEY, BASE_URL, MODEL_NAME
+load_dotenv()
 
 client = OpenAI(
-    api_key = DEEPSEEK_API_KEY,
-    base_url = BASE_URL
+    api_key = os.getenv("DEEPSEEK_API_KEY"),
+    base_url = "https://api.deepseek.com"
 )

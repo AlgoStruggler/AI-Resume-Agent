@@ -1,32 +1,61 @@
 import chromadb
 
-# 创建（或打开）本地数据库
-client = chromadb.PersistentClient(path="./data/chroma")
+from app.embedding import embedding
 
-# 获取（或创建）一个集合
-collection = client.get_or_create_collection(
-    name = "resume"
+
+client = chromadb.PersistentClient(
+    path="./data/chroma"
 )
 
-collection.add(
-    documents = [
-        "Python 是一门编程语言。",
-        "LangChain 是一个 LLM 开发框架。",
-        "红烧牛肉面很好吃。"
-    ],
-    ids = [
-        "1",
-        "2",
-        "3"
+
+collection = client.get_or_create_collection(
+    name="knowledge",
+    metadata={
+        "hnsw:space": "cosine"
+    }
+)
+
+
+texts = [
+    "Python 是一门编程语言。",
+    "LangChain 是一个 LLM 开发框架。",
+    "红烧牛肉面很好吃。"
+]
+
+
+# 文档向量
+vectors = embedding(texts)
+
+
+# 用户问题向量
+query = "我想学习 AI-Agent 开发"
+
+query_vector = embedding(
+    [
+        query
     ]
 )
 
-results = collection.query(
-    query_texts = [
-        "我想学习 AI-Agent 开发"
+
+collection.add(
+    documents=texts,
+    ids=[
+        "1",
+        "2",
+        "3"
     ],
-    n_results = 2
+    embeddings=vectors
 )
+
+
+print("数据添加成功")
+
+
+results = collection.query(
+    query_embeddings=query_vector,
+    n_results=2
+)
+
 
 print(results)
 
